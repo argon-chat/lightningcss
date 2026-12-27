@@ -2624,7 +2624,7 @@ impl AttributeFlags {
       AttributeFlags::AsciiCaseInsensitive => ParsedCaseSensitivity::AsciiCaseInsensitive,
       AttributeFlags::CaseSensitivityDependsOnName => {
         if !have_namespace
-          && include!(concat!(env!("OUT_DIR"), "/ascii_case_insensitive_html_attributes.rs")).contains(local_name)
+          && is_ascii_case_insensitive_html_attribute(local_name)
         {
           ParsedCaseSensitivity::AsciiCaseInsensitiveIfInHtmlElementInHtmlDocument
         } else {
@@ -2633,6 +2633,59 @@ impl AttributeFlags {
       }
     }
   }
+}
+
+/// <https://html.spec.whatwg.org/multipage/#selectors>
+fn is_ascii_case_insensitive_html_attribute(name: &str) -> bool {
+  matches!(
+    name,
+    "accept"
+      | "accept-charset"
+      | "align"
+      | "alink"
+      | "axis"
+      | "bgcolor"
+      | "charset"
+      | "checked"
+      | "clear"
+      | "codetype"
+      | "color"
+      | "compact"
+      | "declare"
+      | "defer"
+      | "dir"
+      | "direction"
+      | "disabled"
+      | "enctype"
+      | "face"
+      | "frame"
+      | "hreflang"
+      | "http-equiv"
+      | "lang"
+      | "language"
+      | "link"
+      | "media"
+      | "method"
+      | "multiple"
+      | "nohref"
+      | "noresize"
+      | "noshade"
+      | "nowrap"
+      | "readonly"
+      | "rel"
+      | "rev"
+      | "rules"
+      | "scope"
+      | "scrolling"
+      | "selected"
+      | "shape"
+      | "target"
+      | "text"
+      | "type"
+      | "valign"
+      | "valuetype"
+      | "vlink"
+  )
 }
 
 fn parse_attribute_flags<'i, 't>(input: &mut CssParser<'i, 't>) -> Result<AttributeFlags, BasicParseError<'i>> {

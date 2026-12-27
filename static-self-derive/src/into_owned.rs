@@ -121,7 +121,7 @@ pub(crate) fn derive_into_owned(input: TokenStream) -> TokenStream {
   let has_generic = !generics.params.is_empty();
 
   // Prepend `'any` to generics
-  let any = syn::GenericParam::Lifetime(syn::LifetimeDef {
+  let any = syn::GenericParam::Lifetime(syn::LifetimeParam {
     attrs: Default::default(),
     lifetime: syn::Lifetime {
       apostrophe: Span::call_site(),

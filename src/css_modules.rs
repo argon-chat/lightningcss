@@ -11,8 +11,6 @@
 use crate::error::PrinterErrorKind;
 use crate::properties::css_modules::{Composes, Specifier};
 use crate::selector::SelectorList;
-use data_encoding::{Encoding, Specification};
-use lazy_static::lazy_static;
 use pathdiff::diff_paths;
 #[cfg(any(feature = "serde", feature = "nodejs"))]
 use serde::Serialize;
@@ -257,16 +255,6 @@ pub type CssModuleExports = HashMap<String, CssModuleExport>;
 
 /// A map of placeholders to references.
 pub type CssModuleReferences = HashMap<String, CssModuleReference>;
-
-lazy_static! {
-  static ref ENCODER: Encoding = {
-    let mut spec = Specification::new();
-    spec
-      .symbols
-      .push_str("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890_-");
-    spec.encoding().unwrap()
-  };
-}
 
 pub(crate) struct CssModule<'a, 'c> {
   pub config: &'a Config,
@@ -540,7 +528,13 @@ pub(crate) fn hash(s: &str, at_start: bool) -> String {
   s.hash(&mut hasher);
   let hash = hasher.finish() as u32;
 
-  let hash = ENCODER.encode(&hash.to_le_bytes());
+  // Base64 without padding: the last symbol holds two bits of the hash and four zeros.
+  const SYMBOLS: &[u8; 64] = b"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890_-";
+  let bits = u64::from(u32::from_be_bytes(hash.to_le_bytes())) << 4;
+  let hash: String = (0..6)
+    .rev()
+    .map(|i| SYMBOLS[(bits >> (6 * i)) as usize & 63] as char)
+    .collect();
   if at_start && matches!(hash.as_bytes()[0], b'0'..=b'9') {
     format!("_{}", hash)
   } else {
